@@ -1,3 +1,3 @@
 // Tempel alamat aplikasi web dari Google di antara dua tanda petik di bawah ini.
 // Contoh: https://script.google.com/macros/s/AKfycb.../exec
-const SERVER = "https://script.google.com/macros/s/AKfycbza7PvJKYTjqoD_a3dD4XzzWtrappD1xoDvssG7yNqDn2fLQkG-OWu_X_a2LUUHrnuL/exec";
+const SERVER = "https://script.google.com/macros/s/AKfycbyGUS7V2QfsvV70bydQVaRqzBoMdq7Va8RgsmSnfUlyf6Ao5X8qcUmjXwLFbVAe76lz/exec";
