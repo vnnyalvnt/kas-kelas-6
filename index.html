@@ -369,10 +369,10 @@ function jelaskan(lama,baru,kmb=0){ // beda dua pembagian -> kalimat
 </script>
 <style>
 #gerbang{width:100vw;height:100%;max-width:none;max-height:none;margin:0;border-radius:0;background:linear-gradient(135deg,#27c2aa,#0a5f70);color:#fff;box-shadow:none}#gerbang[open]{display:grid;place-items:center}
-#gerbang form{width:min(360px,100%);padding:24px;text-align:center;justify-items:stretch}#gerbang img{width:132px;height:132px;margin:auto;display:block}#gerbang h2{font-size:30px;color:#fff}#gerbang p{font-size:16px;line-height:1.5}#gbT{color:var(--ink);min-height:52px}#gerbang .main{min-height:54px;font-size:18px}
+#gerbang form{width:min(360px,100%);padding:24px;text-align:center;justify-items:stretch}#gerbang img{width:132px;height:132px;margin:auto;display:block}#gerbang h2{font-size:30px;color:#fff}#gbIsi[hidden]{display:none!important}#gerbang p{font-size:16px;line-height:1.5}#gbT{color:var(--ink);min-height:52px}#gerbang .main{min-height:54px;font-size:18px}
 </style>
-<dialog id="gerbang" aria-labelledby="gbJdl"><form id="fGb" novalidate><img src="ikon-512.png" alt=""><h2 id="gbJdl">Kas Kelas VI</h2><p>Perangkat ini belum dikenali. Buka <b>tautan pribadi</b> Ibu di perangkat ini, cukup satu kali.</p><p class="awas" id="gbK" role="alert" hidden></p><div><label for="gbT" style="color:#fff">Atau tempel tautannya di sini</label><input id="gbT" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…#k=…"></div><button class="main" id="gbB">Buka kas</button></form></dialog>
-<script src="server.js"></script>
+<dialog id="gerbang" aria-labelledby="gbJdl"><form id="fGb" novalidate><img src="ikon-512.png" alt=""><h2 id="gbJdl">Kas Kelas VI</h2><p class="awas" id="gbK" role="alert" hidden></p><div id="gbIsi" style="display:grid;gap:14px"><p>Perangkat ini belum dikenali. Buka <b>tautan pribadi</b> Ibu di perangkat ini, cukup satu kali.</p><div><label for="gbT" style="color:#fff">Atau tempel tautannya di sini</label><input id="gbT" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…#k=…"></div><button class="main" id="gbB">Buka kas</button></div></form></dialog>
+<script>document.write('<script src="server.js?'+Math.floor(Date.now()/6e4)+'"><\/script>')</script>
 <script>
 /* ===== Aturan penggabungan (sama persis di Claude, GitHub, dan Google) =====
    Tiap dokumen punya cap waktu per bagian: wi (isi) dan wh (dibatalkan/dipulihkan). Yang terbaru menang.
@@ -416,16 +416,18 @@ const KAS=(()=>{
     try{const r=await fetch(SERVER,{method:'POST',body:JSON.stringify({aksi,kunci,...isi}),signal:a.signal,redirect:'follow'});j=JSON.parse(await r.text())}
     catch(e){throw{code:'unavailable',asal:e?.name}}finally{clearTimeout(t)}
     if(j.galat==='kunci'){kunci='';ls.buang(B);ls.buang(C);tampilMasuk(KATA.kunci);throw{code:'kunci'}}
-    if(j.galat)throw{code:j.galat==='sibuk'||j.galat==='gangguan'?'unavailable':j.galat,...j};return j}
+    if(j.galat)throw{code:j.galat==='sibuk'||j.galat==='gangguan'?'unavailable':j.galat,...j};
+    const benar={ambil:()=>Number.isInteger(j.rev)&&(j.rev===isi.rev||!!j.dok),simpan:()=>Number.isInteger(j.rev)&&!!(j.dok||j.sebagian),foto:()=>j.id===isi.id,ambilfoto:()=>typeof j.isi==='string',hapusfoto:()=>j.ok===true}[aksi];
+    if(!benar())throw{code:'alamatsalah'};return j} // jawaban dari server aplikasi lain tidak boleh dianggap berhasil
   /* data */
   const cuplik=k=>{const d=Object.keys(dok).filter(x=>x.startsWith(k+'/')).sort().map(x=>({id:x.slice(k.length+1),exists:true,data:()=>dok[x]}));return{docs:d,metadata:{fromCache:basi,hasPendingWrites:false}}};
   const siar=()=>{for(const[k,f]of L)f(cuplik(k))};
   function terima(j){let u=basi||!siap;if(j.dok){if(kanon(j.dok)!==kanon(dok)){dok=j.dok;u=true}}else if(j.sebagian){dok={...dok,...j.sebagian};u=true}
-    if(j.rev!==undefined)rev=j.rev;basi=false;siap=true;galat='';tAmbil=Date.now();ls.isi(C,JSON.stringify({rev,dok}));if(u)siar();panel()}
+    if(j.rev!==undefined)rev=j.rev;basi=false;siap=true;galat='';if(kunci&&$('gerbang').open&&!$('gbB').disabled)$('gerbang').close();tAmbil=Date.now();ls.isi(C,JSON.stringify({rev,dok}));if(u)siar();panel()}
   async function lihat(){ // memeriksa perubahan dari perangkat lain dan dari versi Claude
     clearTimeout(tLihat);if(!kunci||document.hidden)return;const no=++urut;
     if(!sibuk)try{const j=await kirim('ambil',{rev},30000);if(no===urut&&!sibuk)terima(j)}
-      catch(e){if(no===urut&&e.code!=='kunci'){galat=e.code;if(!basi&&Date.now()-tAmbil>25000){basi=true;if(siap)siar()}panel()}}
+      catch(e){if(no===urut&&e.code!=='kunci'){galat=e.code;if(['alamat','alamatsalah','belumsiap'].includes(galat))tampilMasuk(KATA[galat]);if(!basi&&Date.now()-tAmbil>25000){basi=true;if(siap)siar()}panel()}}
     if(no===urut)tLihat=setTimeout(lihat,galat?12000:8000)}
   async function simpan(a){sibuk++;urut++;clearTimeout(tLihat);
     try{const kirimkan=a.map(([k,u,baru])=>{const lama=dok[k],c=beriCap(lama,u);return[k,baru?{...(lama?.wh?{wh:lama.wh}:{}),...c}:{...lama,...c}]});
@@ -453,9 +455,9 @@ const KAS=(()=>{
   new MutationObserver(cariFoto).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
   const url=id=>foto.get(id)||GANTI+id;
   /* perangkat baru: buka tautan pribadi satu kali */
-  function tampilMasuk(t){const e=$('gerbang');if(!e.open)e.showModal();pesanM(t||'')}
+  function tampilMasuk(t){const e=$('gerbang');$('gbIsi').hidden=!!kunci;if(!e.open)e.showModal();pesanM(t||'')}
   const pesanM=t=>{$('gbK').textContent=t;$('gbK').hidden=!t};
-  const KATA={alamat:'Alamat server belum diisi. Buka berkas server.js di GitHub, lalu tempel alamat aplikasi web dari Google.',belumsiap:'Pusat data di Google belum disiapkan. Jalankan menu “Siapkan pusat data” di spreadsheet.',unavailable:'Tidak terhubung ke Google. Periksa internet, lalu coba lagi.',kunci:'Tautan ini sudah tidak berlaku. Salin tautan pribadi terbaru dari spreadsheet.'};
+  const KATA={alamatsalah:'Alamat di server.js bukan server Kas Kelas VI, melainkan milik aplikasi lain. Ambil alamatnya dari Apps Script di spreadsheet Kas Kelas VI - Pusat Data.',alamat:'Alamat server belum diisi. Buka berkas server.js di GitHub, lalu tempel alamat aplikasi web dari Google.',belumsiap:'Pusat data di Google belum disiapkan. Jalankan menu “Siapkan pusat data” di spreadsheet.',unavailable:'Tidak terhubung ke Google. Periksa internet, lalu coba lagi.',kunci:'Tautan ini sudah tidak berlaku. Salin tautan pribadi terbaru dari spreadsheet.'};
   async function coba(k){const b=$('gbB');if(b.disabled)return;kunci=k;b.disabled=true;b.textContent='Memeriksa…';pesanM('');urut++;clearTimeout(tLihat);
     try{terima(await kirim('ambil',{rev:-1}));ls.isi(B,k);$('gbT').value='';$('gerbang').close();tLihat=setTimeout(lihat,8000)}
     catch(e){kunci='';pesanM(KATA[e.code]||KATA.unavailable)}
@@ -494,7 +496,7 @@ const batas=(f,ms=KAS.batas||15000)=>Promise.race([f(),new Promise((_,x)=>setTim
 async function tulis(f){ // satu kali ulang bila gangguan sesaat; kode setoran tetap, jadi tidak pernah ganda
   if(!db||mati)throw{code:'mati'};
   try{return await batas(f)}catch(e){if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,700+Math.random()*600));return batas(f)}throw e}}
-const pesan=e=>({resource_exhausted:'Terlalu cepat. Tunggu sebentar, lalu simpan lagi.',quota_exceeded:'Tempat penyimpanan penuh.',invalid_argument:'Akun ini tidak punya izin mengubah data kas.',kunci:'Tautan pribadi sudah diganti. Buka tautan yang baru, lalu simpan lagi.',ditolak:'Data ini ditolak server. Periksa isian, lalu coba lagi.',mati:'Sambungan terputus. Buka ulang halaman ini, lalu isi lagi.'}[e&&e.code]||'Belum tersimpan. Periksa internet, lalu tekan simpan lagi. Tidak akan tercatat dua kali.');
+const pesan=e=>({resource_exhausted:'Terlalu cepat. Tunggu sebentar, lalu simpan lagi.',quota_exceeded:'Tempat penyimpanan penuh.',invalid_argument:'Akun ini tidak punya izin mengubah data kas.',kunci:'Tautan pribadi sudah diganti. Buka tautan yang baru, lalu simpan lagi.',alamatsalah:'Belum tersimpan. Alamat server di server.js keliru.',ditolak:'Data ini ditolak server. Periksa isian, lalu coba lagi.',mati:'Sambungan terputus. Buka ulang halaman ini, lalu isi lagi.'}[e&&e.code]||'Belum tersimpan. Periksa internet, lalu tekan simpan lagi. Tidak akan tercatat dua kali.');
 let koneksi=['Menghubungkan…',0];
 function sinkron(t,b){if(t)koneksi=[t,b];const off=navigator.onLine===false,[x,y]=off?['Tidak ada internet',1]:koneksi[0]==='Tersambung'&&KAS.tanda()||koneksi;$('sinkron').textContent=x;$('sinkron').classList.toggle('buruk',!!y)}
 KAS.mulai(()=>sinkron());addEventListener('online',()=>sinkron());addEventListener('offline',()=>sinkron());
