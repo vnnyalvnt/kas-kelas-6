@@ -232,6 +232,8 @@ dialog form,.dl{padding:18px;display:grid;gap:14px}
 #dKamera{width:100vw;height:100%;max-width:100vw;max-height:100%;margin:0;border-radius:0;background:#04191b;color:#fff;overflow:hidden;box-shadow:none}#dKamera[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 .kAtas,.kBawah{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px}.kAtas p{flex:1;font-weight:700;line-height:1.3}.kAtas p span{display:block;font-weight:400;font-size:14px}.kAtas button,.kBawah button{flex:none;background:#ffffff1f;color:#fff;border-color:#ffffff66}
 #kLayar{position:relative;display:grid;place-items:center;overflow:hidden}#kVideo{width:100%;height:100%;object-fit:contain;display:block}#kVideo.cermin{transform:scaleX(-1)}#kLive{position:absolute;top:10px;left:12px;background:#d23645;border-radius:99px;padding:3px 11px;font-size:13px;font-weight:700}
+#kLayar{touch-action:manipulation;cursor:pointer}#kKotak{position:absolute;width:88px;height:88px;margin:-44px 0 0 -44px;border:3px solid #ffd447;border-radius:18px;box-shadow:0 0 0 1px #0006,inset 0 0 0 1px #0006;pointer-events:none;transition:border-color .2s}#kKotak.siap{border-color:#4be3b5}
+#kFokus{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);background:#04191bd9;color:#fff;border-radius:99px;padding:7px 16px;font-size:15px;font-weight:700;line-height:1.3;text-align:center;pointer-events:none}#kFokus.cari{color:#ffe07a}#kKotak[hidden],#kFokus[hidden]{display:none}
 #kPesan{position:absolute;max-width:430px;padding:22px;text-align:center;display:grid;gap:14px;justify-items:center}#kPesan button{background:#fff;color:var(--ink);border:0}
 .kBawah{display:grid;grid-template-columns:1fr auto 1fr;padding:14px 14px 20px}.kBawah #kLampu{justify-self:start}.kBawah #kBalik{justify-self:end}.kBawah #kJepret{width:78px;height:78px;border-radius:50%;background:#fff;border:6px solid #12a08f;box-shadow:0 0 0 4px #ffffff66;padding:0;grid-column:2}#kJepret:active{background:#d9f5ef}#kLampu[aria-pressed=true]{background:var(--yel);color:#3a2700}
 #toast{position:fixed;left:12px;right:12px;bottom:74px;margin:auto;background:#123f43;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;width:-moz-fit-content;width:fit-content;font-size:15px;z-index:9;min-height:54px;box-shadow:0 8px 24px #0004}
@@ -291,7 +293,7 @@ dialog form,.dl{padding:18px;display:grid;gap:14px}
 <p class="pra" id="sKet" hidden></p>
 <div class="smb"><button type="button" id="bKamera"><svg viewBox="0 0 24 24"><path d="M3 8.500A2.500 2.500 0 015.500 6h2L9 3.800h6L16.500 6h2A2.500 2.500 0 0121 8.500v8a2.500 2.500 0 01-2.500 2.500h-13A2.500 2.500 0 013 16.500z"/><circle cx="12" cy="12.500" r="3.800"/></svg>Ambil foto langsung</button><button type="button" id="bGaleri"><svg viewBox="0 0 24 24"><rect x="3" y="4.500" width="18" height="15" rx="3"/><circle cx="8.500" cy="9.800" r="1.700"/><path d="M4 17l5-4.500 3.500 3 3.500-4 4.500 5"/></svg>Pilih dari galeri</button></div></div></dialog>
 <dialog id="dKamera" aria-label="Kamera"><div class="kAtas"><p>Ambil foto<span id="kKet"></span></p><button type="button" data-tutup>Tutup</button></div>
-<div id="kLayar"><video id="kVideo" playsinline muted autoplay></video><span id="kLive" hidden>Kamera menyala</span><div id="kPesan" role="status"><p id="kTeks"></p><button type="button" id="kUlangi" hidden>Coba lagi</button><button type="button" id="kBawaan" hidden>Pakai kamera bawaan ponsel</button><button type="button" id="kGaleri" hidden>Pilih dari galeri</button></div></div>
+<div id="kLayar"><video id="kVideo" playsinline muted autoplay></video><span id="kLive" hidden>Kamera menyala</span><i id="kKotak" hidden></i><span id="kFokus" hidden></span><div id="kPesan" role="status"><p id="kTeks"></p><button type="button" id="kUlangi" hidden>Coba lagi</button><button type="button" id="kBawaan" hidden>Pakai kamera bawaan ponsel</button><button type="button" id="kGaleri" hidden>Pilih dari galeri</button></div></div>
 <div class="kBawah"><button type="button" id="kLampu" hidden>Lampu</button><button type="button" id="kJepret" aria-label="Jepret foto" disabled></button><button type="button" id="kBalik" hidden>Balik kamera</button></div></dialog>
 <dialog id="dCek" aria-labelledby="cJdl"><div class="dl"><div class="jdl"><div><h2 id="cJdl">Pakai foto ini?</h2><p class="soft" id="cKet"></p></div><button type="button" id="cBatal">Batal</button></div>
 <div id="cWadah"><img id="cGambar" alt="Pratinjau foto" hidden><div class="deretF" id="cGrid" hidden></div><p id="cPesan" role="status"></p></div><p class="awas" id="cAwas" role="alert" hidden></p>
@@ -571,24 +573,84 @@ async function pakaiFoto(lagi){if(!calon.length||kirimF)return;const id=kunciF()
 $('cPakai').onclick=()=>pakaiFoto();$('cLagi').onclick=()=>pakaiFoto(true);
 /* kamera langsung di dalam aplikasi: menyala -> jepret -> pratinjau. Kamera selalu dimatikan sesudah dipakai. */
 let arus=null,arah='environment',urutK=0;
-function matikanKamera(){urutK++;if(arus)for(const t of arus.getTracks())t.stop();arus=null;$('kVideo').srcObject=null;$('kLive').hidden=true;$('kJepret').disabled=true;$('kLampu').hidden=true;$('kLampu').setAttribute('aria-pressed',false)}
+/* ---- fokus kamera ----
+   Otomatis setiap kali ponsel selesai diarahkan, atau ke bagian yang diketuk. Ketajaman diukur dari gambarnya sendiri,
+   jadi penanda dan pemilihan gambar paling tajam tetap bekerja di perangkat yang fokusnya tidak bisa diatur halaman web. */
+const LENSA='kas-kelas-vi-lensa',android=/Android/i.test(navigator.userAgent),jeda=ms=>new Promise(o=>setTimeout(o,ms));
+const FK={bisa:false,manual:false,jarak:0,rasio:16/9,titik:null,poi:null,siap:false,tajam:0};let antre=Promise.resolve();
+const kapF=t=>{try{return t.getCapabilities?.()||{}}catch(e){return{}}},bisaFokus=c=>(c.focusMode||[]).includes('continuous');
+function setel(s){const t=arus?.getVideoTracks()[0];return antre=antre.then(()=>{if(!t||t.readyState!=='live')return false;
+  const a={...($('kLampu').getAttribute('aria-pressed')==='true'?{torch:true}:{}),...(FK.bisa?{focusMode:'continuous'}:{}),...(FK.bisa&&FK.poi?{pointsOfInterest:[FK.poi]}:{}),...s};
+  return Promise.race([t.applyConstraints({advanced:[a]}).then(()=>true),jeda(1500).then(()=>false)])}).catch(()=>false)}
+// Chrome Android menghitung titik fokus pada sensor yang belum diputar, bukan pada gambar di layar.
+function titikSensor(x,y,depan,sudut,rasioV){if(!android)return{x,y};const r=((depan?270+sudut:90-sudut)+720)%360,p=r===90?[y,1-x]:r===180?[1-x,1-y]:r===270?[1-y,x]:[x,y];
+  let[a,b]=p;if(rasioV>FK.rasio)b=.5+(b-.5)*FK.rasio/rasioV;else a=.5+(a-.5)*rasioV/FK.rasio;const j=n=>Math.round(Math.min(.98,Math.max(.02,n))*1000)/1000;return{x:j(a),y:j(b)}}
+async function fokuskan(paksa){if(!FK.bisa)return;const no=urutK,v=$('kVideo'),w=v.videoWidth,h=v.videoHeight,t=FK.titik;
+  if(t||FK.poi)FK.poi=titikSensor(t?t.x:.5,t?t.y:.5,v.classList.contains('cermin'),screen.orientation?.angle||0,Math.max(w,h)/Math.min(w,h));
+  if(paksa&&FK.manual){await setel({focusMode:'manual',...(FK.jarak?{focusDistance:FK.jarak}:{})});if(no!==urutK)return;await jeda(90)}
+  if(no===urutK)await setel({})}
+const kcl=Object.assign(document.createElement('canvas'),{width:160,height:160}),kgr=Object.assign(document.createElement('canvas'),{width:16,height:16});
+const abu=(c,g,...a)=>{const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(g,...a,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height).data,o=new Float32Array(c.width*c.height);for(let i=0;i<o.length;i++)o[i]=.299*d[4*i]+.587*d[4*i+1]+.114*d[4*i+2];return o};
+function ukurTajam(g,w,h){const s=Math.min(w,h)*.3,t=FK.titik||{x:.5,y:.5},q=abu(kcl,g,Math.min(w-s,Math.max(0,t.x*w-s/2)),Math.min(h-s,Math.max(0,t.y*h-s/2)),s,s),n=160;let a=0,b=0,k=0;
+  for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++){const i=y*n+x,l=4*q[i]-q[i-1]-q[i+1]-q[i-n]-q[i+n];a+=l;b+=l*l;k++}a/=k;return b/k-a*a}
+// Buram atau tidak: perubahan halus dibandingkan dengan perubahan kasar, supaya bintik kamera di tempat redup tidak terbaca sebagai tajam.
+function buramF(){const x=kcl.getContext('2d',{willReadFrequently:true}).getImageData(0,0,160,160).data,rata=(q,n)=>{const m=n/2,o=new Float32Array(m*m);for(let y=0;y<m;y++)for(let i=0;i<m;i++)o[y*m+i]=(q[2*y*n+2*i]+q[2*y*n+2*i+1]+q[(2*y+1)*n+2*i]+q[(2*y+1)*n+2*i+1])/4;return o},
+    ubah=(q,n)=>{let s=0;for(let y=0;y<n-1;y++)for(let i=0;i<n-1;i++){const k=y*n+i;s+=(q[k+1]-q[k])**2+(q[k+n]-q[k])**2}return s/(n-1)**2},q=new Float32Array(25600);for(let i=0;i<25600;i++)q[i]=x[4*i+1];
+  const a=rata(q,160),b=rata(a,80),r=a.reduce((p,c)=>p+c,0)/6400,sb=Math.sqrt(a.reduce((p,c)=>p+(c-r)**2,0)/6400);return sb>6&&ubah(a,80)<.4*ubah(b,40)}
+function kotakF(){const v=$('kVideo'),k=$('kKotak'),L=$('kLayar'),W=L.clientWidth,H=L.clientHeight,s=Math.min(W/v.videoWidth,H/v.videoHeight),w=v.videoWidth*s,h=v.videoHeight*s,t=FK.titik||{x:.5,y:.5},x=v.classList.contains('cermin')?1-t.x:t.x;
+  k.style.left=(W-w)/2+x*w+'px';k.style.top=(H-h)/2+t.y*h+'px'}
+function tandaF(st,teks){FK.siap=st==='siap';$('kKotak').className=st;const k=$('kFokus');k.className=st;if(k.textContent!==teks)k.textContent=teks;k.hidden=$('kKotak').hidden=!st}
+const cariF=()=>tandaF('cari','Mencari fokus…');
+// beda isi gambar tanpa terpengaruh terang-gelap: dipakai untuk tahu ponsel sudah diarahkan ke benda lain
+const bedaF=(a,b)=>{let p=0,q=0,d=0;for(let i=0;i<a.length;i++){p+=a[i];q+=b[i]}p=(p-q)/a.length;for(let i=0;i<a.length;i++)d+=Math.abs(a[i]-b[i]-p);return d/a.length};
+async function jagaFokus(no){const v=$('kVideo');let lama=null,riw=[],mulai=performance.now(),dorong=false,gerak=0,acuan=null;cariF();
+  while(no===urutK&&arus){const awal=performance.now();if(FK.ulang){FK.ulang=false;riw=[];mulai=performance.now();dorong=true;gerak=0;acuan=null}
+    if(!FK.jepret&&v.videoWidth){kotakF();const w=v.videoWidth,h=v.videoHeight,g=abu(kgr,v,0,0,w,h);let d=0;if(lama)for(let i=0;i<g.length;i++)d+=Math.abs(g[i]-lama[i]);d/=g.length;lama=g;
+      if(d>7){gerak++;riw=[];mulai=performance.now();if(gerak>1){dorong=false;cariF()}}
+      else{gerak=0;FK.tajam=ukurTajam(v,w,h);riw.push(FK.tajam);if(riw.length>4)riw.shift();const mx=Math.max(...riw),mn=Math.min(...riw);
+        if(riw.length===4&&mx-mn<=.15*mx+1||performance.now()-mulai>2600){if(!acuan)acuan=g;else if(bedaF(g,acuan)>14){acuan=null;riw=[];mulai=performance.now();if(FK.titik){FK.titik=null;kotakF();cariF();fokuskan();await jeda(130);continue}}
+          const buram=buramF();
+          if(buram&&!dorong&&FK.bisa){dorong=true;riw=[];mulai=performance.now();fokuskan(true)}
+          else if(!buram||performance.now()-mulai>1500)tandaF('siap',buram?'Belum tajam? Mundur sedikit atau cari tempat terang.':FK.bisa?'Siap dijepret. Ketuk layar untuk pindah fokus.':'Siap dijepret.')}}}
+    await jeda(Math.min(500,Math.max(130,3*(performance.now()-awal))))}} // ponsel yang lambat diberi jeda lebih panjang
+$('kLayar').addEventListener('click',e=>{const v=$('kVideo');if(!arus||!v.videoWidth||FK.jepret||e.target.closest('#kPesan'))return;const r=$('kLayar').getBoundingClientRect(),s=Math.min(r.width/v.videoWidth,r.height/v.videoHeight),w=v.videoWidth*s,h=v.videoHeight*s;
+  let x=(e.clientX-r.left-(r.width-w)/2)/w,y=(e.clientY-r.top-(r.height-h)/2)/h;if(x<0||x>1||y<0||y>1)return;if(v.classList.contains('cermin'))x=1-x;
+  FK.titik={x,y};FK.ulang=true;kotakF();cariF();if(!kecilGerak())$('kKotak').animate?.([{scale:1.5,opacity:.3},{scale:1,opacity:1}],{duration:220,easing:'ease-out'});fokuskan(true)});
+// Sebagian ponsel berkamera banyak membuka lensa yang fokusnya mati: cari lensa belakang yang bisa fokus, lalu diingat.
+const ingatL=v=>{try{if(v===undefined)return localStorage.getItem(LENSA);localStorage.setItem(LENSA,v)}catch(e){}return null};
+const minta=x=>navigator.mediaDevices.getUserMedia({audio:false,video:{...x,width:{ideal:1920},height:{ideal:1080}}});
+async function tungguKap(t){let c=kapF(t);if(android)for(let i=0;i<5&&!c.focusMode;i++){await jeda(80);c=kapF(t)}return c}
+async function bukaLensa(no){const ing=arah==='environment'&&ingatL(),biasa={facingMode:{ideal:arah}};let a=await minta(ing&&ing!=='-'?{...biasa,deviceId:{ideal:ing}}:biasa);
+  if(!android||arah!=='environment'||ing==='-'||!navigator.mediaDevices.getSupportedConstraints?.().focusMode)return a;
+  const batal=()=>no!==urutK||!$('dKamera').open,t=a.getVideoTracks()[0];if(bisaFokus(await tungguKap(t))||batal())return a;
+  const kini=t.getSettings?.().deviceId,lain=(await navigator.mediaDevices.enumerateDevices().catch(()=>[])).filter(d=>d.kind==='videoinput'&&d.deviceId&&d.deviceId!==kini&&/back|rear|environment|belakang/i.test(d.label)).slice(0,3);
+  if(!lain.length||batal())return a;a.getTracks().forEach(x=>x.stop());
+  for(const d of lain){const b=await minta({deviceId:{exact:d.deviceId}}).catch(()=>null);if(!b)continue;if(batal())return b;if(bisaFokus(await tungguKap(b.getVideoTracks()[0]))){ingatL(d.deviceId);return b}b.getTracks().forEach(x=>x.stop());if(batal())throw{name:'AbortError'}}
+  ingatL('-');return minta(biasa)}
+function siapkanFokus(t,no){const c=kapF(t),j=c.focusDistance,b=c.width?.max,q=c.height?.max;Object.assign(FK,{bisa:bisaFokus(c),manual:(c.focusMode||[]).includes('manual'),jarak:j&&j.min>=0&&j.max>j.min?Math.min(j.max,Math.max(j.min,.35)):0,rasio:b&&q?Math.max(b,q)/Math.min(b,q):4/3,titik:null,poi:null,ulang:false,jepret:false});
+  if(FK.bisa)setel({});jagaFokus(no)}
+// Beberapa gambar berurutan, dipakai yang paling tajam: tangan yang sedikit goyang tidak langsung membuat foto buram.
+async function gambarTertajam(no){const v=$('kVideo'),batas=performance.now()+1200;while(!FK.siap&&performance.now()<batas&&no===urutK)await jeda(60);FK.jepret=true;let baik=document.createElement('canvas'),coba=document.createElement('canvas'),nilai=-1;
+  for(let i=0;i<5&&no===urutK&&v.videoWidth;i++){if(i)await jeda(70);if(no!==urutK||!v.videoWidth)break;coba.width=v.videoWidth;coba.height=v.videoHeight;coba.getContext('2d').drawImage(v,0,0);const n=ukurTajam(coba,coba.width,coba.height);if(n>nilai){nilai=n;[baik,coba]=[coba,baik]}}
+  coba.width=0;return no===urutK&&nilai>=0?baik:null}
+function matikanKamera(){urutK++;if(arus)for(const t of arus.getTracks())t.stop();arus=null;$('kVideo').srcObject=null;$('kLive').hidden=true;$('kJepret').disabled=true;$('kLampu').hidden=true;$('kLampu').setAttribute('aria-pressed',false);tandaF('','')}
 function pesanKamera(t,gagal){$('kPesan').hidden=!t;$('kTeks').textContent=t||'';$('kUlangi').hidden=$('kGaleri').hidden=!gagal;$('kBawaan').hidden=!gagal||!layarSentuh()}
 async function bukaKamera(){matikanKamera();const no=urutK;$('kKet').textContent=namaF();
   $('kBalik').hidden=true;pesanKamera('Menyalakan kamera… Jika diminta, pilih Izinkan.');simpanDraf(true);if(!$('dKamera').open)$('dKamera').showModal();
   try{if(!navigator.mediaDevices?.getUserMedia)throw{name:'NotSupportedError'};
-    const a=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:arah},width:{ideal:1920},height:{ideal:1080}}});
+    const a=await bukaLensa(no);
     if(no!==urutK||!$('dKamera').open){a.getTracks().forEach(t=>t.stop());return}
     arus=a;hapusDraf();const v=$('kVideo'),tr=a.getVideoTracks()[0];v.classList.toggle('cermin',(tr.getSettings?.().facingMode||arah)==='user');v.srcObject=a;await v.play().catch(()=>{});
     if(!v.videoWidth)await new Promise(o=>{v.onloadeddata=o});if(no!==urutK)return;
     pesanKamera('');$('kLive').hidden=false;$('kJepret').disabled=false;tr.onended=()=>{if(no===urutK){matikanKamera();pesanKamera('Kamera terhenti. Tekan Coba lagi.',1)}};
-    $('kLampu').hidden=!tr.getCapabilities?.().torch;
+    $('kLampu').hidden=!kapF(tr).torch;siapkanFokus(tr,no);
     const n=(await navigator.mediaDevices.enumerateDevices().catch(()=>[])).filter(d=>d.kind==='videoinput').length;if(no===urutK)$('kBalik').hidden=n<2}
   catch(e){if(no!==urutK||!$('dKamera').open)return;matikanKamera();pesanKamera({NotFoundError:'Kamera tidak ditemukan atau belum diizinkan.',OverconstrainedError:'Kamera itu tidak tersedia di perangkat ini.',NotReadableError:'Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu, lalu coba lagi.',NotAllowedError:'Kamera belum diizinkan. Jika ada pertanyaan izin, pilih Izinkan, lalu tekan Coba lagi.'}[e?.name]||'Kamera langsung tidak bisa dibuka di sini.',1)}}
 $('kUlangi').onclick=()=>bukaKamera();$('kBawaan').onclick=()=>ambilFoto('kamera');$('kGaleri').onclick=()=>ambilFoto('galeri');
 $('kBalik').onclick=()=>{arah=arah==='user'?'environment':'user';bukaKamera()};
-$('kLampu').onclick=async()=>{const t=arus?.getVideoTracks()[0],on=$('kLampu').getAttribute('aria-pressed')!=='true';try{await t.applyConstraints({advanced:[{torch:on}]});$('kLampu').setAttribute('aria-pressed',on)}catch(e){$('kLampu').hidden=true}};
-$('kJepret').onclick=async()=>{const v=$('kVideo');if(!arus||!v.videoWidth)return;$('kJepret').disabled=true;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
-  const b=await new Promise(o=>c.toBlob(o,'image/jpeg',.93));if(!b){$('kJepret').disabled=false;return}sumber='live';$('dKamera').close();periksaFoto([b])};
+$('kLampu').onclick=async()=>{const no=urutK,on=$('kLampu').getAttribute('aria-pressed')!=='true',ok=await setel({torch:on});if(no!==urutK)return;if(ok)$('kLampu').setAttribute('aria-pressed',on);else $('kLampu').hidden=true};
+$('kJepret').onclick=async()=>{const v=$('kVideo');if(!arus||!v.videoWidth)return;$('kJepret').disabled=true;const no=urutK;$('kFokus').textContent='Tahan sebentar…';const c=await gambarTertajam(no);if(no!==urutK)return;
+  const b=c&&await new Promise(o=>c.toBlob(o,'image/jpeg',.93));if(no!==urutK)return;if(!b){FK.jepret=false;$('kJepret').disabled=false;return}sumber='live';$('dKamera').close();periksaFoto([b])};
 $('dKamera').addEventListener('close',()=>{matikanKamera();hapusDraf()});
 addEventListener('pagehide',matikanKamera);document.addEventListener('visibilitychange',()=>{if(document.hidden&&arus)$('dKamera').close()});
 // Kamera bisa membuat ponsel menutup halaman ini karena kehabisan memori: isian disimpan sebentar supaya bisa dipulihkan.
